@@ -10,11 +10,12 @@ var TG_CHAT_ID = "8767256379";     // رقم الشات اللي هتوصله ا
 
 /* ===== الخامات (أضف أو عدّل أي خامة من هنا) ===== */
 var PRICES = [
-  {k:"iron",    n:"حديد",        p:18.5, bg:"#e6ebee", d:"خردة حديد بأنواعها",img:"./img/scrap_iron_steel_1795723415100.jpg"},
-  {k:"alu",     n:"ألومنيوم",    p:55,   bg:"#e9f0f5", d:"علب، قطاعات، أواني",img:"./img/scrap_aluminum_1795723414789.jpg"},
-  {k:"copper",  n:"نحاس",        p:280,  bg:"#f7e6da", d:"أسلاك، مواسير، محركات",img:"./img/scrap_copper_wire_1795723415259.jpg"},
-  {k:"plastic", n:"بلاستيك",     p:12,   bg:"#e1f1fb", d:"زجاجات، جراكن، أدوات",img:"./img/scrap_plastic_bottles_1795723415500.jpg"},
-  {k:"paper",   n:"ورق وكرتون",  p:7.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",img:"./img/scrap_cardboard_paper_1795723415864.jpg"}
+  {k:"iron",    n:"حديد",        p:15.5, bg:"#e6ebee", d:"خردة حديد بأنواعها",img:"./img/scrap_iron_steel_1795723415100.jpg"},
+  {k:"alu",     n:"ألومنيوم",    p:100,   bg:"#e9f0f5", d:"علب، قطاعات، أواني",img:"./img/scrap_aluminum_1795723414789.jpg"},
+  {k:"alu",     n:"علب كنز ألومنيوم",    p:85,   bg:"#e9f0f5", d:"علب، قطاعات، أواني",img:""},
+  {k:"copper",  n:"نحاس",        p:450,  bg:"#f7e6da", d:"أسلاك، مواسير، محركات",img:"./img/scrap_copper_wire_1795723415259.jpg"},
+  {k:"plastic", n:"بلاستيك",     p:13.5,   bg:"#e1f1fb", d:"زجاجات، جراكن، أدوات",img:"./img/scrap_plastic_bottles_1795723415500.jpg"},
+  {k:"paper",   n:"ورق وكرتون",  p:6.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",img:"./img/scrap_cardboard_paper_1795723415864.jpg"}
 ];
 var ICONS = {
   iron:'<rect x="8" y="12" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="8" y="12" width="48" height="4" rx="2" fill="#8c9ba5"/><rect x="14" y="27" width="48" height="11" rx="2" fill="#4a5861"/><rect x="14" y="27" width="48" height="4" rx="2" fill="#7d8c96"/><rect x="4" y="42" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="4" y="42" width="48" height="4" rx="2" fill="#8c9ba5"/>',
