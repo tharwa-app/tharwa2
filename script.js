@@ -14,7 +14,7 @@ var PRICES = [
   {k:"alu",     n:"ألومنيوم",    p:55,   bg:"#e9f0f5", d:"علب، قطاعات، أواني",img:"./img/scrap_aluminum_1795723414789.jpg"},
   {k:"copper",  n:"نحاس",        p:280,  bg:"#f7e6da", d:"أسلاك، مواسير، محركات",img:"./img/scrap_copper_wire_1795723415259.jpg"},
   {k:"plastic", n:"بلاستيك",     p:12,   bg:"#e1f1fb", d:"زجاجات، جراكن، أدوات",img:"./img/scrap_plastic_bottles_1795723415500.jpg"},
-  {k:"paper",   n:"ورق وكرتون",  p:7.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",img:"./img/scrap_cardboard_paper_1795723415864.jpg"},
+  {k:"paper",   n:"ورق وكرتون",  p:7.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",img:"./img/scrap_cardboard_paper_1795723415864.jpg"}
 ];
 var ICONS = {
   iron:'<rect x="8" y="12" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="8" y="12" width="48" height="4" rx="2" fill="#8c9ba5"/><rect x="14" y="27" width="48" height="11" rx="2" fill="#4a5861"/><rect x="14" y="27" width="48" height="4" rx="2" fill="#7d8c96"/><rect x="4" y="42" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="4" y="42" width="48" height="4" rx="2" fill="#8c9ba5"/>',
@@ -253,7 +253,14 @@ $("f").addEventListener("submit", function(e){
   function bad(el,msg){ showErr(el,msg); if(!first) first=el; }
   if (!name) bad($("name"),"لم تكتب اسمك، اكتب اسمك بالكامل.");
   if (!phone) bad($("phone"),"لم تكتب رقم الهاتف.");
-  else if (!/^(\+?2)?01[0-25]\d{8}$/.test(phone.replace(/\s|-/g,""))) bad($("phone"),"رقم الهاتف غير صحيح، اكتب رقم موبايل مصري مثل 01012345678.");
+  else {
+    /* رقم الموبايل المصري: 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015 (ويقبل +20 أو 0020 قبله) */
+    var ph=phone.replace(/[\s\-().]/g,"").replace(/^(\+?20|0020)/,"0");
+    if (!/^\d+$/.test(ph)) bad($("phone"),"الرقم لازم يكون أرقام فقط.");
+    else if (!/^01[0125]/.test(ph)) bad($("phone"),"الرقم لازم يبدأ بـ 010 أو 011 أو 012 أو 015.");
+    else if (ph.length!==11) bad($("phone"),"الرقم لازم يكون 11 رقم، وأنت كتبت "+ph.length+" رقم.");
+    else phone=ph;
+  }
   if (!addr) bad($("addr"),"لم تكتب العنوان، اكتب العنوان بالتفصيل ليصلك المندوب.");
   if (!st.slot) bad($("slots"),"لم تختر الفترة المناسبة، اختر واحدة من الفترات.");
   if (st.qmode==="know" && !(parseFloat($("qval").value)>0)) bad($("qval"),"اكتب الكمية، أو اختر «لا أعرف الكمية».");
