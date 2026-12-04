@@ -5,18 +5,19 @@ document.documentElement.setAttribute("lang","ar");
 /* ===== الإعدادات (غيّرها هنا فقط) ===== */
 var WA_NUMBER  = "201288976059";   // واتساب بصيغة دولية بدون +
 var PHONE_SHOWN = "01024130987";   // رقم خدمة العملاء المعروض
-var ORDER_URL  = "https://billowing-bush-4c10tharwa-orders.mohmedmohaued9.workers.dev";
 
-
+var ORDER_URL  = "https://billowing-bush-4c10tharwa-orders.mohmedmohaued9.workers.dev/";
 
 /* ===== الخامات (أضف أو عدّل أي خامة من هنا) ===== */
+/* مهم: كل خامة لازم يكون ليها كود (k) مختلف. ic = اسم الرسمة الاحتياطية لو الصورة مش موجودة */
+var PRICES_UPDATED = "4 ديسمبر 2026";   // غيّر التاريخ ده كل ما تحدّث الأسعار
 var PRICES = [
-  {k:"iron",    n:"حديد",        p:15.5, bg:"#e6ebee", d:"خردة حديد بأنواعها",img:"./img/scrap_iron_steel_1795723415100.jpg"},
-  {k:"alu",     n:"ألومنيوم",    p:100,   bg:"#e9f0f5", d:"علب، قطاعات، أواني",img:"./img/scrap_aluminum_1795723414789.jpg"},
-  {k:"alu",     n:"علب كنز ألومنيوم",    p:85,   bg:"#e9f0f5", d:"علب، قطاعات، أواني",img:""},
-  {k:"copper",  n:"نحاس",        p:450,  bg:"#f7e6da", d:"أسلاك، مواسير، محركات",img:"./img/scrap_copper_wire_1795723415259.jpg"},
-  {k:"plastic", n:"بلاستيك",     p:13.5,   bg:"#e1f1fb", d:"زجاجات، جراكن، أدوات",img:"./img/scrap_plastic_bottles_1795723415500.jpg"},
-  {k:"paper",   n:"ورق وكرتون",  p:6.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",img:"./img/scrap_cardboard_paper_1795723415864.jpg"}
+  {k:"iron",    n:"حديد",             p:15.5, bg:"#e6ebee", d:"خردة حديد بأنواعها",     img:"./img/iron.webp"},
+  {k:"alu",     n:"ألومنيوم",         p:100,  bg:"#e9f0f5", d:"قطاعات، أواني، شبابيك",   img:"./img/alu.webp"},
+  {k:"cans",    n:"علب كنز ألومنيوم", p:85,   bg:"#e9f0f5", d:"علب مشروبات فاضية",       img:"", ic:"alu"},
+  {k:"copper",  n:"نحاس",             p:450,  bg:"#f7e6da", d:"أسلاك، مواسير، محركات",   img:"./img/copper.webp"},
+  {k:"plastic", n:"بلاستيك",          p:13.5, bg:"#e1f1fb", d:"زجاجات، جراكن، أدوات",    img:"./img/plastic.webp"},
+  {k:"paper",   n:"ورق وكرتون",       p:6.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",         img:"./img/paper.webp"}
 ];
 var ICONS = {
   iron:'<rect x="8" y="12" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="8" y="12" width="48" height="4" rx="2" fill="#8c9ba5"/><rect x="14" y="27" width="48" height="11" rx="2" fill="#4a5861"/><rect x="14" y="27" width="48" height="4" rx="2" fill="#7d8c96"/><rect x="4" y="42" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="4" y="42" width="48" height="4" rx="2" fill="#8c9ba5"/>',
@@ -25,19 +26,19 @@ var ICONS = {
   plastic:'<rect x="27" y="5" width="10" height="8" rx="2" fill="#1b6fa8"/><path d="M26 13h12l5 10v29a5 5 0 0 1-5 5H26a5 5 0 0 1-5-5V23z" fill="#5db8f0"/><path d="M26 13h4l-5 10v33a4 4 0 0 1-4-4V23z" fill="#a4d9f8"/><rect x="21" y="31" width="22" height="10" fill="#1b6fa8" opacity=".35"/>',
   paper:'<path d="M6 26 32 13l26 13-26 13z" fill="#dfb57a"/><path d="M6 26v21l26 13V39z" fill="#b98a52"/><path d="M58 26v21L32 60V39z" fill="#a67a45"/><path d="M19 19.500l26 13" stroke="#fff" stroke-opacity=".55" stroke-width="3"/>'
 };
-function icon(k){return '<svg viewBox="0 0 64 64" aria-hidden="true">'+ICONS[k]+'</svg>';}
-/* صورة الخامة: بتدوّر على images/<الكود>.jpg (مثلاً images/iron.jpg).
-   لو الصورة مش موجودة بيظهر الرسم الافتراضي تلقائياً.
-   لتغيير المسار أضف img:"images/xxx.png" داخل الخامة في PRICES */
+function icon(k){return '<svg viewBox="0 0 64 64" aria-hidden="true">'+(ICONS[k]||ICONS.alu)+'</svg>';}
+/* صورة الخامة من img في PRICES. لو مفيش صورة أو فشل تحميلها بتظهر الرسمة الافتراضية.
+   الصور الجديدة خليها مربعة وصغيرة (240×240 بصيغة webp) عشان الموقع يفضل سريع */
 function media(x){
-  var src = x.img || ("images/" + x.k + ".jpg");
-  return '<img src="' + src + '" alt="' + x.n + '" loading="lazy" data-k="' + x.k + '" onerror="fallbackIcon(this)">';
+  if (!x.img) return icon(x.ic || x.k);
+  return '<img src="' + x.img + '" alt="' + x.n + '" width="240" height="240" loading="lazy" data-k="' + (x.ic || x.k) + '" onerror="fallbackIcon(this)">';
 }
 function fallbackIcon(img){ img.outerHTML = icon(img.dataset.k); }
 var nf = new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 var $ = function(id){return document.getElementById(id);};
 
 /* ===== عرض الأسعار ===== */
+[].forEach.call(document.querySelectorAll(".pupd"),function(e){e.textContent=PRICES_UPDATED;});
 $("mini").innerHTML = PRICES.map(function(x){
   return '<a class="pt" href="#sell/house-'+x.k+'"><span class="ic" style="background:'+x.bg+'">'+media(x)+'</span><span class="n">'+x.n+'</span><span class="v">'+nf.format(x.p)+'<small>ج/كجم</small></span></a>';
 }).join("");
@@ -209,21 +210,17 @@ var plainText = function(d){return render(d,function(t){return t;},function(t){r
 var htmlEsc = function(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");};
 var tgText = function(d){return render(d,function(t){return "<b>"+t+"</b>";},htmlEsc);};
 
-/* ===== تليجرام ===== */
-function tg(method, body, json){
-  var o={method:"POST",body:json?JSON.stringify(body):body};
-  if(json) o.headers={"Content-Type":"application/json"};
-  return fetch("https://api.telegram.org/bot"+TG_TOKEN+"/"+method, o);
-}
+/* ===== إرسال الطلب للوسيط (اللي بيبعته لتليجرام) ===== */
 function sendTelegram(d, blobs){
-  if (!TG_TOKEN || !TG_CHAT_ID) return Promise.resolve(false);
-  return tg("sendMessage",{chat_id:TG_CHAT_ID,text:tgText(d),parse_mode:"HTML",disable_web_page_preview:true},true)
-    .then(function(r){
-      var ok=r.ok, more=[];
-      if (geo) more.push(tg("sendLocation",{chat_id:TG_CHAT_ID,latitude:geo.lat,longitude:geo.lng},true).catch(function(){}));
-      blobs.forEach(function(b,i){var fd=new FormData();fd.append("chat_id",TG_CHAT_ID);fd.append("caption","صورة "+(i+1)+" — طلب #"+d.id);fd.append("photo",b,"photo"+i+".jpg");more.push(tg("sendPhoto",fd,false).catch(function(){}));});
-      return Promise.all(more).then(function(){return ok;});
-    }).catch(function(){return false;});
+  if (!ORDER_URL) return Promise.resolve(false);
+  var fd=new FormData();
+  fd.append("id", d.id);
+  fd.append("text", tgText(d));
+  if (geo){ fd.append("lat", geo.lat); fd.append("lng", geo.lng); }
+  blobs.forEach(function(b,i){ fd.append("photo", b, "photo"+i+".jpg"); });
+  return fetch(ORDER_URL, {method:"POST", body:fd})
+    .then(function(r){ return r.ok; })
+    .catch(function(){ return false; });
 }
 
 /* ===== رسائل الخطأ تحت الخانات ===== */
@@ -285,6 +282,8 @@ $("f").addEventListener("submit", function(e){
   }
 
   var wa="https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(waText(d));
+  /* فيسبوك بيكسل: نسجّل إن فيه طلب بيع اتبعت (مفيد للإعلانات) */
+  try{ if (window.fbq) fbq("track","Lead",{content_name:d.kind, content_category:d.source}); }catch(x){}
   $("msg").textContent = plainText(d);
   $("wa").href = wa; $("ok").textContent=""; $("tgs").textContent="جاري فتح واتساب… لو لم يفتح اضغط الزر بالأسفل.";
 
