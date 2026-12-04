@@ -12,12 +12,12 @@ var ORDER_URL  = "https://billowing-bush-4c10tharwa-orders.mohmedmohaued9.worker
 /* مهم: كل خامة لازم يكون ليها كود (k) مختلف. ic = اسم الرسمة الاحتياطية لو الصورة مش موجودة */
 var PRICES_UPDATED = "4 ديسمبر 2026";   // غيّر التاريخ ده كل ما تحدّث الأسعار
 var PRICES = [
-  {k:"iron",    n:"حديد",             p:15.5, bg:"#e6ebee", d:"خردة حديد بأنواعها",     img:"./img/iron.webp"},
-  {k:"alu",     n:"ألومنيوم",         p:100,  bg:"#e9f0f5", d:"قطاعات، أواني، شبابيك",   img:"./img/alu.webp"},
-  {k:"cans",    n:"علب كنز ألومنيوم", p:85,   bg:"#e9f0f5", d:"علب مشروبات فاضية",       img:"", ic:"alu"},
-  {k:"copper",  n:"نحاس",             p:450,  bg:"#f7e6da", d:"أسلاك، مواسير، محركات",   img:"./img/copper.webp"},
-  {k:"plastic", n:"بلاستيك",          p:13.5, bg:"#e1f1fb", d:"زجاجات، جراكن، أدوات",    img:"./img/plastic.webp"},
-  {k:"paper",   n:"ورق وكرتون",       p:6.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",         img:"./img/paper.webp"}
+  {k:"iron",    n:"حديد",             p:15.5, bg:"#e6ebee", d:"خردة حديد بأنواعها",     img:"./img/scrap_iron_steel_1795723415100.jpg"},
+  {k:"alu",     n:"ألومنيوم",         p:100,  bg:"#e9f0f5", d:"قطاعات، أواني، شبابيك",   img:"./img/scrap_aluminum_1795723414789.jpg"},
+  {k:"cans",    n:"علب كنز ألومنيوم", p:85,   bg:"#e9f0f5", d:"علب مشروبات فاضية",       img:""},
+  {k:"copper",  n:"نحاس",             p:450,  bg:"#f7e6da", d:"أسلاك، مواسير، محركات",   img:"./img/scrap_copper_wire_1795723415259.jpg"},
+  {k:"plastic", n:"بلاستيك",          p:13.5, bg:"#e1f1fb", d:"زجاجات، جراكن، أدوات",    img:"./img/scrap_plastic_bottles_1795723415500.jpg"},
+  {k:"paper",   n:"ورق وكرتون",       p:6.5,  bg:"#f4e8d8", d:"كرتون، ورق، كتب",         img:"./img/scrap_cardboard_paper_1795723415864.jpg"}
 ];
 var ICONS = {
   iron:'<rect x="8" y="12" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="8" y="12" width="48" height="4" rx="2" fill="#8c9ba5"/><rect x="14" y="27" width="48" height="11" rx="2" fill="#4a5861"/><rect x="14" y="27" width="48" height="4" rx="2" fill="#7d8c96"/><rect x="4" y="42" width="48" height="11" rx="2" fill="#5b6a74"/><rect x="4" y="42" width="48" height="4" rx="2" fill="#8c9ba5"/>',
