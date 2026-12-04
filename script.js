@@ -5,8 +5,9 @@ document.documentElement.setAttribute("lang","ar");
 /* ===== الإعدادات (غيّرها هنا فقط) ===== */
 var WA_NUMBER  = "201288976059";   // واتساب بصيغة دولية بدون +
 var PHONE_SHOWN = "01024130987";   // رقم خدمة العملاء المعروض
-var TG_TOKEN   = "9063230601:AAEC-lBDoQ-L6FWfJGbkHThLEk1fTLI3dZM";   // توكن بوت التليجرام
-var TG_CHAT_ID = "8767256379";     // رقم الشات اللي هتوصله الطلبات
+var ORDER_URL  = "https://billowing-bush-4c10tharwa-orders.mohmedmohaued9.workers.dev";
+
+
 
 /* ===== الخامات (أضف أو عدّل أي خامة من هنا) ===== */
 var PRICES = [
