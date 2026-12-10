@@ -351,7 +351,7 @@ var DEFAULT_PRICES = PRICES.slice();
 
 /* بيحوّل مستند Firestore لنفس شكل عنصر PRICES. الصورة واللون والوصف بتتاخد من الخامة الثابتة لو الاسم أو التصنيف مطابق. */
 function mapDoc(id, d){
-  var base = DEFAULT_PRICES.filter(function(x){return x.n===d.name || x.n===d.category;})[0] || {};
+  var base = DEFAULT_PRICES.filter(function(x){return x.n===d.name;})[0] || DEFAULT_PRICES.filter(function(x){return x.n===d.category;})[0] || {};
   var p = Number(d.price); if (d.unit==="طن") p = p/1000;   /* التطبيق كله بالكيلو */
   return {k:id, n:d.name, p:p, bg:base.bg||"#eef1f3", d:base.d||d.category||"", img:base.img||"", ic:base.k, c:d.category||""};
 }
