@@ -38,6 +38,7 @@ var nf = new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionD
 var $ = function(id){return document.getElementById(id);};
 
 /* ===== عرض الأسعار ===== */
+function renderPrices(){
 [].forEach.call(document.querySelectorAll(".pupd"),function(e){e.textContent=PRICES_UPDATED;});
 $("mini").innerHTML = PRICES.map(function(x){
   return '<a class="pt" href="#sell/house-'+x.k+'"><span class="ic" style="background:'+x.bg+'">'+media(x)+'</span><span class="n">'+x.n+'</span><span class="v">'+nf.format(x.p)+'<small>ج/كجم</small></span></a>';
@@ -45,11 +46,14 @@ $("mini").innerHTML = PRICES.map(function(x){
 $("list-prices").innerHTML = PRICES.map(function(x){
   return '<a class="pitem" href="#sell/house-'+x.k+'"><span class="ic" style="background:'+x.bg+'">'+media(x)+'</span><span class="nm"><b>'+x.n+'</b><span>'+x.d+'</span></span><span class="pr"><b>'+nf.format(x.p)+'</b><small>جنيه / كجم</small></span><span class="go"><svg class="i flip" style="width:18px;height:18px"><use href="#i-arrow"/></svg></span></a>';
 }).join("");
+}
+renderPrices();
 
 /* ===== حاسبة صفحة الأسعار =====
    نفس القانون: سعر الكيلو من PRICES × الكمية بالكيلو (الطن = 1000 كيلو) */
 var pcKind=$("pcKind");
-PRICES.forEach(function(x){var o=document.createElement("option");o.value=x.k;o.textContent=x.n;pcKind.appendChild(o);});
+function fillPcKind(){var cur=pcKind.value;pcKind.innerHTML="";PRICES.forEach(function(x){var o=document.createElement("option");o.value=x.k;o.textContent=x.n;pcKind.appendChild(o);});if(PRICES.some(function(x){return x.k===cur;}))pcKind.value=cur;}
+fillPcKind();
 function pcCalc(){
   var it=PRICES.filter(function(x){return x.k===pcKind.value;})[0], q=parseFloat($("pcQty").value), u=$("pcUnit").value;
   var res=$("pcRes"), sell=$("pcSell");
@@ -69,8 +73,9 @@ var SOURCES = {house:"منزل", factory:"مصنع", company:"شركة", recycle
 var st = {src:"house", qmode:"", slot:""};
 var geo = null, photoBlobs = [];
 var kind = $("kind");
-PRICES.forEach(function(x){var o=document.createElement("option");o.value=x.n;o.textContent=x.n;kind.appendChild(o);});
-["خردة متنوعة","مواد أخرى قابلة لإعادة التدوير"].forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;kind.appendChild(o);});
+function fillKind(){var cur=kind.value;kind.innerHTML="";PRICES.forEach(function(x){var o=document.createElement("option");o.value=x.n;o.textContent=x.n;kind.appendChild(o);});
+["خردة متنوعة","مواد أخرى قابلة لإعادة التدوير"].forEach(function(t){var o=document.createElement("option");o.value=t;o.textContent=t;kind.appendChild(o);});if(cur){kind.value=cur;if(kind.value!==cur)kind.selectedIndex=0;}}
+fillKind();
 
 function pressOnly(box, attr, val){
   [].forEach.call(box.querySelectorAll(".chip"), function(c){c.setAttribute("aria-pressed", c.dataset[attr]===val ? "true":"false");});
@@ -331,3 +336,59 @@ function route(){
 }
 window.addEventListener("hashchange",route); route();
 setTimeout(function(){var sp=$("splash");sp.classList.add("out");setTimeout(function(){sp.remove();},600);},1100);
+
+/* ===== الأسعار الحيّة من Firebase =====
+   الأسعار الثابتة فوق (PRICES) بتفضل احتياطي: لو الاتصال فشل أو القاعدة فاضية بيتعرضوا هما. */
+var FB_CONFIG = {
+  apiKey: "AIzaSyDp8F8PL-lGGtXCjBzb4vMa6B4L0daBrKY",
+  authDomain: "tharwa-46730.firebaseapp.com",
+  projectId: "tharwa-46730",
+  storageBucket: "tharwa-46730.firebasestorage.app",
+  messagingSenderId: "499397223322",
+  appId: "1:499397223322:web:1124f4bb4dbfe80918d023"
+};
+var DEFAULT_PRICES = PRICES.slice();
+
+/* بيحوّل مستند Firestore لنفس شكل عنصر PRICES. الصورة واللون والوصف بتتاخد من الخامة الثابتة لو الاسم أو التصنيف مطابق. */
+function mapDoc(id, d){
+  var base = DEFAULT_PRICES.filter(function(x){return x.n===d.name || x.n===d.category;})[0] || {};
+  var p = Number(d.price); if (d.unit==="طن") p = p/1000;   /* التطبيق كله بالكيلو */
+  return {k:id, n:d.name, p:p, bg:base.bg||"#eef1f3", d:base.d||d.category||"", img:base.img||"", ic:base.k, c:d.category||""};
+}
+function applyLive(list, updated){
+  if (!list.length) return;
+  PRICES = list;
+  if (updated) PRICES_UPDATED = updated;
+  renderPrices(); fillPcKind(); fillKind(); pcCalc(); updateCalc();
+}
+function fromSnapshot(snap){
+  var list=[], latest=0;
+  snap.forEach(function(s){
+    var d=s.data();
+    if (!d || !d.name || !(Number(d.price)>0)) return;       /* نخفي الأصناف اللي سعرها صفر أو ناقص */
+    list.push(mapDoc(s.id, d));
+    var t = d.updatedAt && d.updatedAt.toMillis ? d.updatedAt.toMillis() : 0;
+    if (t>latest) latest=t;
+  });
+  list.sort(function(a,b){return a.c.localeCompare(b.c,"ar") || a.n.localeCompare(b.n,"ar");});
+  var upd="";
+  if (latest){ try{upd=new Date(latest).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric",timeZone:"Africa/Cairo"});}catch(x){} }
+  return {list:list, updated:upd};
+}
+(function(){
+  /* آخر أسعار اتحمّلت: تظهر فوراً قبل ما الاتصال يخلص */
+  try{
+    var c = JSON.parse(localStorage.getItem("tharwa_prices")||"null");
+    if (c && c.list && c.list.length) applyLive(c.list, c.updated);
+  }catch(x){}
+  var B = "https://www.gstatic.com/firebasejs/10.14.1/";
+  Promise.all([import(B+"firebase-app.js"), import(B+"firebase-firestore.js")]).then(function(m){
+    var fs = m[1], db = fs.getFirestore(m[0].initializeApp(FB_CONFIG));
+    /* فلتر واحد بس (active) عشان مايحتاجش Index، والترتيب بيتم هنا في الكود */
+    fs.onSnapshot(fs.query(fs.collection(db,"prices"), fs.where("active","==",true)), function(snap){
+      var r = fromSnapshot(snap);
+      applyLive(r.list, r.updated);
+      try{ if (r.list.length) localStorage.setItem("tharwa_prices", JSON.stringify(r)); }catch(x){}
+    }, function(){});
+  }).catch(function(){});
+})();
