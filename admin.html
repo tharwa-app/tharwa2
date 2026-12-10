@@ -70,6 +70,9 @@
   .check input{width:auto}
   .dlg-actions{display:flex;gap:8px;justify-content:flex-start;margin-top:18px}
 
+  .imgbox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .imgbox img{width:72px;height:72px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+  .imgbox input[type=file]{flex:1 1 160px;padding:7px}
   #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
   #toast.show{opacity:1}
   #toast.bad{background:var(--danger)}
@@ -146,6 +149,15 @@
         </select>
       </div>
     </div>
+    <label for="fFile">صورة الصنف (اختياري)</label>
+    <div class="imgbox">
+      <img id="imgPrev" class="hidden" alt="">
+      <input id="fFile" type="file" accept="image/*">
+      <button type="button" class="btn ghost small hidden" id="imgClear">إزالة الصورة</button>
+    </div>
+    <input id="fImg" type="hidden">
+    <label for="fDesc">وصف قصير (اختياري)</label>
+    <input id="fDesc" maxlength="80" placeholder="مثال: أسلاك، مواسير، محركات">
     <label class="check"><input id="fActive" type="checkbox" checked> ظاهر في التطبيق</label>
     <div class="err" id="formErr"></div>
     <div class="dlg-actions">
@@ -333,12 +345,48 @@
     $("fCat").value = it ? it.category : ($("catFilter").value || "");
     $("fPrice").value = it ? it.price : "";
     $("fUnit").value = it ? it.unit : "كجم";
+    $("fImg").value = it && it.img ? it.img : "";
+    $("fFile").value = "";
+    setPrev($("fImg").value);
+    $("fDesc").value = it && it.desc ? it.desc : "";
     $("fActive").checked = it ? !!it.active : true;
     $("formErr").textContent = "";
     $("dlg").showModal();
     $("fName").focus();
   }
   $("addBtn").addEventListener("click", () => openDlg(null));
+
+  // ---------- الصورة: تصغير تلقائي (300×300 قص من المنتصف) وحفظها داخل المستند ----------
+  function setPrev(src) {
+    $("imgPrev").classList.toggle("hidden", !src);
+    $("imgClear").classList.toggle("hidden", !src);
+    if (src) $("imgPrev").src = src; else $("imgPrev").removeAttribute("src");
+  }
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const S = 300, c = document.createElement("canvas"); c.width = c.height = S;
+        const m = Math.min(im.width, im.height), sx = (im.width - m) / 2, sy = (im.height - m) / 2;
+        const g = c.getContext("2d");
+        g.fillStyle = "#fff"; g.fillRect(0, 0, S, S);
+        g.drawImage(im, sx, sy, m, m, 0, 0, S, S);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.82));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("bad image")); };
+      im.src = url;
+    });
+  }
+  $("fFile").addEventListener("change", async () => {
+    const f = $("fFile").files[0]; if (!f) return;
+    try {
+      const data = await shrinkImage(f);
+      if (data.length > 150000) throw new Error("big");
+      $("fImg").value = data; setPrev(data); $("formErr").textContent = "";
+    } catch (e) { $("fFile").value = ""; $("formErr").textContent = "تعذّر قراءة الصورة، جرّب صورة تانية"; }
+  });
+  $("imgClear").addEventListener("click", () => { $("fImg").value = ""; $("fFile").value = ""; setPrev(""); });
 
   // استيراد الأصناف اللي كانت مكتوبة في التطبيق (بمعرّفات ثابتة، فالضغط أكتر من مرة مايكررش)
   const SEED = [
@@ -373,6 +421,8 @@
       price: Number($("fPrice").value),
       unit: $("fUnit").value,
       active: $("fActive").checked,
+      img: $("fImg").value.trim(),
+      desc: $("fDesc").value.trim(),
       updatedAt: serverTimestamp()
     };
     if (!data.name || !data.category || !isFinite(data.price) || data.price < 0) {
