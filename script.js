@@ -353,7 +353,9 @@ var DEFAULT_PRICES = PRICES.slice();
 function mapDoc(id, d){
   var base = DEFAULT_PRICES.filter(function(x){return x.n===d.name;})[0] || DEFAULT_PRICES.filter(function(x){return x.n===d.category;})[0] || {};
   var p = Number(d.price); if (d.unit==="طن") p = p/1000;   /* التطبيق كله بالكيلو */
-  return {k:id, n:d.name, p:p, bg:base.bg||"#eef1f3", d:base.d||d.category||"", img:base.img||"", ic:base.k, c:d.category||""};
+  var clean = function(t){return String(t||"").replace(/["'<>]/g,"");};
+  var okImg = function(t){t=clean(t);return /^(data:image\/|\.\/|https?:\/\/)/.test(t)?t:"";};
+  return {k:id, n:d.name, p:p, bg:base.bg||"#eef1f3", d:clean(d.desc)||base.d||clean(d.category), img:okImg(d.img)||base.img||"", ic:base.k, c:d.category||""};
 }
 function applyLive(list, updated){
   if (!list.length) return;
