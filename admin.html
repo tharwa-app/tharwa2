@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛵 لوحة تحكم طيار</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f2f5;--sur:#fff;--org:#e8742a;--red:#d63b2a;
+  --grn:#16a34a;--blu:#2563eb;--yel:#d97706;
+  --txt:#111827;--tx2:#6b7280;--brd:#e5e7eb;--R:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--txt);direction:rtl;min-height:100vh;}
+
+/* ======= LOGIN ======= */
+#login-screen{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#e8742a 0%,#d63b2a 60%,#b91c1c 100%);
+}
+.login-box{
+  background:#fff;border-radius:24px;padding:40px 36px;width:360px;
+  box-shadow:0 24px 80px rgba(0,0,0,0.25);text-align:center;
+}
+.login-logo{font-size:52px;margin-bottom:6px;}
+.login-title{font-size:24px;font-weight:900;margin-bottom:2px;}
+.login-sub{font-size:13px;color:var(--tx2);margin-bottom:28px;}
+.login-input{
+  width:100%;padding:12px 16px;border:1.5px solid var(--brd);border-radius:10px;
+  font-family:'Tajawal',sans-serif;font-size:14px;margin-bottom:12px;outline:none;
+  transition:border-color 0.2s;text-align:right;
+}
+.login-input:focus{border-color:var(--org);}
+.login-btn{
+  width:100%;padding:14px;background:linear-gradient(135deg,var(--org),var(--red));
+  color:#fff;border:none;border-radius:10px;font-family:'Tajawal',sans-serif;
+  font-size:16px;font-weight:900;cursor:pointer;letter-spacing:.3px;
+}
+.login-btn:hover{opacity:.9;}
+.login-err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px;}
+
+/* ======= DASHBOARD ======= */
+#dashboard{display:none;}
+.hdr{
+  background:linear-gradient(135deg,var(--org),var(--red));
+  padding:0 20px;height:58px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,0.18);
+}
+.hdr-logo{color:#fff;font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px;}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.notif-btn{
+  position:relative;background:rgba(255,255,255,0.18);border:none;
+  border-radius:50%;width:38px;height:38px;color:#fff;font-size:17px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.notif-badge{
+  position:absolute;top:-3px;right:-3px;background:#fff;color:var(--red);
+  border-radius:50%;width:18px;height:18px;font-size:10px;font-weight:900;
+  display:none;align-items:center;justify-content:center;
+}
+.logout-btn{
+  background:rgba(255,255,255,0.18);border:none;border-radius:8px;
+  padding:6px 14px;color:#fff;font-family:'Tajawal',sans-serif;
+  font-size:13px;font-weight:700;cursor:pointer;
+}
+
+/* ======= STATS ======= */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;padding:16px 16px 0;
+}
+.stat-card{
+  background:var(--sur);border-radius:var(--R);padding:16px 12px;
+  text-align:center;box-shadow:0 1px 8px rgba(0,0,0,0.06);
+}
+.stat-icon{font-size:22px;margin-bottom:4px;}
+.stat-val{font-size:24px;font-weight:900;}
+.stat-lbl{font-size:11px;color:var(--tx2);margin-top:2px;}
+
+/* ======= TABS ======= */
+.tabs{
+  display:flex;padding:0 16px;margin-top:14px;
+  border-bottom:2px solid var(--brd);background:var(--sur);
+}
+.tab{
+  padding:13px 18px;font-family:'Tajawal',sans-serif;font-size:14px;
+  font-weight:700;color:var(--tx2);background:none;border:none;cursor:pointer;
+  border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;
+}
+.tab.active{color:var(--org);border-bottom-color:var(--org);}
+
+/* ======= TAB CONTENT ======= */
+.tab-pane{padding:16px;display:none;}
+.tab-pane.active{display:block;}
+
+/* ======= FILTER BTNS ======= */
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.fbtn{
+  padding:6px 14px;border-radius:20px;border:1.5px solid var(--brd);
+  background:#fff;font-family:'Tajawal',sans-serif;font-size:13px;
+  font-weight:700;cursor:pointer;transition:all 0.2s;
+}
+.fbtn.active{background:var(--txt);color:#fff;border-color:var(--txt);}
+
+/* ======= ORDER CARD ======= */
+.ocard{
+  background:var(--sur);border-radius:var(--R);padding:16px;
+  margin-bottom:12px;box-shadow:0 1px 8px rgba(0,0,0,0.06);
+  border-right:4px solid var(--brd);animation:slideIn .25s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.ocard.new{border-right-color:var(--red);}
+.ocard.preparing{border-right-color:var(--yel);}
+.ocard.delivered{border-right-color:var(--grn);opacity:.75;}
+.ocard.cancelled{border-right-color:var(--tx2);opacity:.5;}
+
+.ohdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.oid{font-size:12px;font-weight:900;color:var(--tx2);}
+.otime{font-size:11px;color:#9ca3af;}
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;}
+.badge-new{background:#fee2e2;color:var(--red);}
+.badge-preparing{background:#fef3c7;color:var(--yel);}
+.badge-delivered{background:#dcfce7;color:var(--grn);}
+.badge-cancelled{background:#f3f4f6;color:var(--tx2);}
+
+.oinfo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.oinfo-item{font-size:13px;}
+.oinfo-item strong{color:var(--tx2);font-weight:700;font-size:11px;display:block;}
+.oitems{margin-bottom:10px;}
+.oitem-row{
+  display:flex;justify-content:space-between;font-size:13px;
+  padding:4px 0;border-bottom:1px dashed var(--brd);
+}
+.oitem-row:last-child{border:none;}
+.ototals{
+  font-size:15px;font-weight:900;color:var(--org);
+  text-align:left;margin-bottom:12px;
+}
+.oactions{display:flex;gap:7px;flex-wrap:wrap;}
+.abtn{
+  flex:1;min-width:80px;padding:8px 10px;border:none;border-radius:8px;
+  font-family:'Tajawal',sans-serif;font-size:12px;font-weight:800;
+  cursor:pointer;transition:opacity .2s;white-space:nowrap;
+}
+.abtn:hover{opacity:.8;}
+.btn-prepare{background:#fef3c7;color:#92400e;}
+.btn-deliver{background:#dcfce7;color:#065f46;}
+.btn-cancel{background:#fee2e2;color:var(--red);}
+.btn-wa{background:#d1fae5;color:#065f46;}
+
+/* ======= MENU EDITOR ======= */
+.brand-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.mbtn{
+  padding:8px 16px;border-radius:20px;border:1.5px solid var(--brd);
+  background:#fff;font-family:'Tajawal',sans-serif;font-size:13px;
+  font-weight:700;cursor:pointer;transition:all .2s;
+}
+.mbtn.active{background:var(--txt);color:#fff;border-color:var(--txt);}
+.add-btn{
+  width:100%;padding:13px;background:linear-gradient(135deg,var(--org),var(--red));
+  color:#fff;border:none;border-radius:var(--R);font-family:'Tajawal',sans-serif;
+  font-size:15px;font-weight:900;cursor:pointer;margin-bottom:14px;
+}
+.mi-card{
+  background:var(--sur);border-radius:var(--R);padding:14px;
+  margin-bottom:10px;box-shadow:0 1px 8px rgba(0,0,0,0.06);
+  display:flex;align-items:center;gap:12px;
+}
+.mi-emoji{font-size:30px;flex-shrink:0;}
+.mi-info{flex:1;}
+.mi-name{font-size:14px;font-weight:800;}
+.mi-desc{font-size:12px;color:var(--tx2);}
+.mi-price{font-size:16px;font-weight:900;color:var(--org);}
+.mi-actions{display:flex;gap:6px;}
+.mi-btn{
+  padding:7px 12px;border:none;border-radius:8px;
+  font-family:'Tajawal',sans-serif;font-size:12px;font-weight:800;cursor:pointer;
+}
+.mi-edit{background:#eff6ff;color:var(--blu);}
+.mi-del{background:#fee2e2;color:var(--red);}
+
+/* ======= STATS TAB ======= */
+.stats2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.big-stat{background:var(--sur);border-radius:var(--R);padding:18px;box-shadow:0 1px 8px rgba(0,0,0,0.06);}
+.big-stat .stat-icon{font-size:28px;}
+.big-stat .stat-val{font-size:28px;}
+.info-card{background:var(--sur);border-radius:var(--R);padding:16px;margin-bottom:12px;box-shadow:0 1px 8px rgba(0,0,0,0.06);}
+.info-card-title{font-size:15px;font-weight:900;margin-bottom:10px;}
+.info-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--brd);font-size:13px;}
+.info-row:last-child{border:none;}
+
+/* ======= MODAL ======= */
+.overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;
+  display:none;align-items:flex-end;justify-content:center;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:#fff;border-radius:20px 20px 0 0;padding:24px;
+  width:100%;max-width:500px;max-height:90vh;overflow-y:auto;
+}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:20px;}
+.mfield{margin-bottom:14px;}
+.mlabel{font-size:12px;font-weight:700;color:var(--tx2);margin-bottom:4px;display:block;}
+.minput{
+  width:100%;padding:11px 14px;border:1.5px solid var(--brd);border-radius:10px;
+  font-family:'Tajawal',sans-serif;font-size:14px;outline:none;text-align:right;
+}
+.minput:focus{border-color:var(--org);}
+select.minput{cursor:pointer;}
+.mbtns{display:flex;gap:10px;margin-top:20px;}
+.msave{flex:2;padding:13px;background:var(--org);color:#fff;border:none;border-radius:10px;font-family:'Tajawal',sans-serif;font-size:15px;font-weight:900;cursor:pointer;}
+.mcancel{flex:1;padding:13px;background:var(--brd);color:var(--txt);border:none;border-radius:10px;font-family:'Tajawal',sans-serif;font-size:15px;font-weight:900;cursor:pointer;}
+
+/* ======= EMPTY ======= */
+.empty{text-align:center;padding:50px 20px;color:var(--tx2);}
+.empty-icon{font-size:50px;margin-bottom:12px;}
+
+/* ======= TOAST ======= */
+#toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#111;color:#fff;padding:11px 22px;border-radius:50px;
+  font-size:14px;font-weight:700;z-index:300;transition:transform .3s;pointer-events:none;
+}
+#toast.show{transform:translateX(-50%) translateY(0);}
+
+/* ======= SETUP GUIDE ======= */
+.setup-box{
+  background:#fffbeb;border:1.5px solid #fde68a;border-radius:var(--R);
+  padding:16px;margin-bottom:16px;font-size:13px;line-height:1.8;
+}
+.setup-box h3{font-size:15px;font-weight:900;color:#92400e;margin-bottom:8px;}
+.setup-box code{background:#fef3c7;padding:2px 6px;border-radius:4px;font-size:12px;}
+</style>
+</head>
+<body>
+
+<!-- ======= LOGIN ======= -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">🛵</div>
+    <div class="login-title">طيار — أدمن</div>
+    <div class="login-sub">سجل دخول لمتابعة الطلبات</div>
+    <input class="login-input" id="l-email" type="email" placeholder="الإيميل">
+    <input class="login-input" id="l-pass"  type="password" placeholder="كلمة المرور">
+    <button class="login-btn" onclick="doLogin()">دخول 🚀</button>
+    <div class="login-err" id="l-err"></div>
+  </div>
+</div>
+
+<!-- ======= DASHBOARD ======= -->
+<div id="dashboard">
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-logo">🛵 طيار — لوحة التحكم</div>
+    <div class="hdr-right">
+      <button class="notif-btn" id="notif-btn" onclick="switchTab('orders')" title="طلبات جديدة">
+        🔔<div class="notif-badge" id="notif-badge"></div>
+      </button>
+      <button class="logout-btn" onclick="doLogout()">خروج</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-val" id="s-today">0</div>
+      <div class="stat-lbl">طلبات اليوم</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-val" id="s-rev">0</div>
+      <div class="stat-lbl">إيراد اليوم</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-val" id="s-pend">0</div>
+      <div class="stat-lbl">قيد التنفيذ</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('orders')">📦 الطلبات</button>
+    <button class="tab"        onclick="switchTab('menu')">🍽️ المنيو</button>
+    <button class="tab"        onclick="switchTab('stats')">📊 إحصائيات</button>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="tab-pane active" id="pane-orders">
+    <div class="filters">
+      <button class="fbtn active" onclick="setFilter('all',this)">الكل</button>
+      <button class="fbtn"        onclick="setFilter('new',this)">🔴 جديد</button>
+      <button class="fbtn"        onclick="setFilter('preparing',this)">🟡 قيد التحضير</button>
+      <button class="fbtn"        onclick="setFilter('delivered',this)">🟢 تم التوصيل</button>
+    </div>
+    <div id="orders-list">
+      <div class="empty"><div class="empty-icon">📭</div><div>مفيش طلبات لسه</div></div>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div class="tab-pane" id="pane-menu">
+    <div class="setup-box">
+      <h3>⚠️ ملاحظة</h3>
+      المنيو بيتحمل من Firestore. لو عايز تعدل الأسعار افتح <code>menu</code> collection في Firebase Console أو استخدم زرار "تعديل" هنا.
+    </div>
+    <div class="brand-tabs">
+      <button class="mbtn active" onclick="setMenuBrand('Bazooka',this)">🍗 بازوكا</button>
+      <button class="mbtn" onclick="setMenuBrand('Karam El Sham',this)">🥙 كرام الشام</button>
+      <button class="mbtn" onclick="setMenuBrand('B Laban',this)">🍮 B لبن</button>
+      <button class="mbtn" onclick="setMenuBrand('Wahmy Burger',this)">🍔 وهمي</button>
+    </div>
+    <button class="add-btn" onclick="openAdd()">+ إضافة صنف جديد</button>
+    <div id="menu-list"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="tab-pane" id="pane-stats">
+    <div class="stats2">
+      <div class="big-stat stat-card"><div class="stat-icon">📅</div><div class="stat-val" id="s-week">0</div><div class="stat-lbl">طلبات الأسبوع</div></div>
+      <div class="big-stat stat-card"><div class="stat-icon">💎</div><div class="stat-val" id="s-total">0</div><div class="stat-lbl">إجمالي الإيراد</div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">🏆 الأكثر طلباً</div>
+      <div id="top-items"><div style="color:var(--tx2);font-size:13px;">جاري التحميل...</div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">💳 طرق الدفع</div>
+      <div id="pay-stats"></div>
+    </div>
+  </div>
+
+</div><!-- /dashboard -->
+
+<!-- MENU ITEM MODAL -->
+<div class="overlay" id="mi-modal">
+  <div class="modal">
+    <div class="modal-title" id="mi-modal-title">إضافة صنف جديد</div>
+    <div class="mfield">
+      <label class="mlabel">البراند</label>
+      <select class="minput" id="mi-brand">
+        <option value="Bazooka">🍗 بازوكا</option>
+        <option value="Karam El Sham">🥙 كرام الشام</option>
+        <option value="B Laban">🍮 B لبن</option>
+        <option value="Wahmy Burger">🍔 وهمي برجر</option>
+      </select>
+    </div>
+    <div class="mfield"><label class="mlabel">اسم الأكلة *</label><input class="minput" id="mi-name" placeholder="مثال: بازوكا كبير"></div>
+    <div class="mfield"><label class="mlabel">الوصف</label><input class="minput" id="mi-desc" placeholder="مكونات أو وصف مختصر"></div>
+    <div class="mfield"><label class="mlabel">السعر (ج.م) *</label><input class="minput" id="mi-price" type="number" placeholder="85"></div>
+    <div class="mfield"><label class="mlabel">الإيموجي</label><input class="minput" id="mi-emoji" placeholder="🍗"></div>
+    <input type="hidden" id="mi-doc">
+    <div class="mbtns">
+      <button class="msave"   onclick="saveItem()">حفظ ✅</button>
+      <button class="mcancel" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<script>
+// ============================================================
+// ⚙️  ضع هنا بيانات Firebase بتاعتك
+// ============================================================
+const firebaseConfig = {
+  apiKey:            "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+  authDomain:        "your-project.firebaseapp.com",
+  projectId:         "your-project-id",
+  storageBucket:     "your-project.appspot.com",
+  messagingSenderId: "000000000000",
+  appId:             "1:000000000000:web:xxxxxxxxxxxxxxxx"
+};
+// ============================================================
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db   = firebase.firestore();
+
+let allOrders   = [];
+let menuData    = [];
+let curFilter   = 'all';
+let curBrand    = 'Bazooka';
+
+// ─── AUTH ────────────────────────────────────────────────────
+auth.onAuthStateChanged(u => {
+  document.getElementById('login-screen').style.display = u ? 'none' : 'flex';
+  document.getElementById('dashboard').style.display    = u ? 'block' : 'none';
+  if (u) startListeners();
+});
+
+function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  document.getElementById('l-err').textContent = '';
+  if (!email || !pass) { document.getElementById('l-err').textContent = '⚠️ ادخل الإيميل وكلمة المرور'; return; }
+  auth.signInWithEmailAndPassword(email, pass)
+    .catch(() => { document.getElementById('l-err').textContent = '❌ إيميل أو كلمة مرور غلط'; });
+}
+function doLogout() { auth.signOut(); }
+
+// ─── LISTENERS ──────────────────────────────────────────────
+function startListeners() {
+  db.collection('orders').orderBy('timestamp','desc').onSnapshot(snap => {
+    allOrders = snap.docs.map(d => ({ _id: d.id, ...d.data() }));
+    renderOrders();
+    updateStats();
+  });
+  db.collection('menu').orderBy('id').onSnapshot(snap => {
+    menuData = snap.empty ? [] : snap.docs.map(d => ({ _docId: d.id, ...d.data() }));
+    renderMenu();
+  });
+}
+
+// ─── STATS ───────────────────────────────────────────────────
+function toDate(ts) {
+  if (!ts) return null;
+  return ts.toDate ? ts.toDate() : new Date(ts);
+}
+function updateStats() {
+  const today  = new Date(); today.setHours(0,0,0,0);
+  const weekAgo = new Date(Date.now() - 7*24*3600*1000);
+  const todayO  = allOrders.filter(o => { const d=toDate(o.timestamp); return d&&d>=today; });
+  const weekO   = allOrders.filter(o => { const d=toDate(o.timestamp); return d&&d>=weekAgo; });
+  const pending = allOrders.filter(o => o.status==='new'||o.status==='preparing');
+  const todayRev = todayO.reduce((s,o)=>s+(o.total||0),0);
+  const totalRev = allOrders.reduce((s,o)=>s+(o.total||0),0);
+
+  document.getElementById('s-today').textContent = todayO.length;
+  document.getElementById('s-rev').textContent   = todayRev;
+  document.getElementById('s-pend').textContent  = pending.length;
+  document.getElementById('s-week').textContent  = weekO.length;
+  document.getElementById('s-total').textContent = totalRev;
+
+  const newCount = allOrders.filter(o=>o.status==='new').length;
+  const badge = document.getElementById('notif-badge');
+  badge.textContent = newCount;
+  badge.style.display = newCount > 0 ? 'flex' : 'none';
+
+  // Top items
+  const ic = {};
+  allOrders.forEach(o=>(o.items||[]).forEach(i=>{ ic[i.n]=(ic[i.n]||0)+(i.q||1); }));
+  const top = Object.entries(ic).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('top-items').innerHTML = top.length
+    ? top.map(([n,c])=>`<div class="info-row"><span>${n}</span><strong>${c} مرة</strong></div>`).join('')
+    : '<div style="color:var(--tx2);font-size:13px">مفيش بيانات لسه</div>';
+
+  // Payment
+  const cod  = allOrders.filter(o=>o.payment==='cod'||o.payment==='عند الاستلام').length;
+  const inst = allOrders.length - cod;
+  document.getElementById('pay-stats').innerHTML = `
+    <div class="info-row"><span>💵 عند الاستلام</span><strong>${cod}</strong></div>
+    <div class="info-row"><span>📱 إنستاباي / فودافون</span><strong>${inst}</strong></div>`;
+}
+
+// ─── ORDERS ──────────────────────────────────────────────────
+function setFilter(f, btn) {
+  curFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOrders();
+}
+
+function renderOrders() {
+  let orders = allOrders;
+  if (curFilter !== 'all') orders = orders.filter(o=>o.status===curFilter);
+  const list = document.getElementById('orders-list');
+  if (!orders.length) {
+    list.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div>مفيش طلبات</div></div>`;
+    return;
+  }
+  const bmap = {
+    new:       {lbl:'🔴 جديد',cls:'badge-new'},
+    preparing: {lbl:'🟡 قيد التحضير',cls:'badge-preparing'},
+    delivered: {lbl:'🟢 تم التوصيل',cls:'badge-delivered'},
+    cancelled: {lbl:'✕ ملغي',cls:'badge-cancelled'},
+  };
+  list.innerHTML = orders.map(o => {
+    const st = bmap[o.status]||bmap['new'];
+    const d  = toDate(o.timestamp);
+    const time = d ? d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}) : '';
+    const date = d ? d.toLocaleDateString('ar-EG') : '';
+    return `
+    <div class="ocard ${o.status||'new'}">
+      <div class="ohdr">
+        <span class="oid">🆔 ${o.orderId||o._id.slice(-6).toUpperCase()}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="otime">${time} ${date}</span>
+          <span class="badge ${st.cls}">${st.lbl}</span>
+        </div>
+      </div>
+      <div class="oinfo">
+        <div class="oinfo-item"><strong>👤 الاسم</strong>${o.name||'-'}</div>
+        <div class="oinfo-item"><strong>📱 الموبايل</strong>${o.phone||'-'}</div>
+        <div class="oinfo-item" style="grid-column:1/-1"><strong>📍 العنوان</strong>${o.address||'-'}</div>
+        ${o.notes?`<div class="oinfo-item" style="grid-column:1/-1"><strong>📝 ملاحظات</strong>${o.notes}</div>`:''}
+      </div>
+      <div class="oitems">
+        ${(o.items||[]).map(i=>`<div class="oitem-row"><span>${i.e||''} ${i.n}</span><span>${i.q} × ${i.p} = <strong>${i.t} ج.م</strong></span></div>`).join('')}
+      </div>
+      <div class="ototals">💰 الإجمالي: ${o.total||0} ج.م &nbsp;·&nbsp; ${o.payment==='cod'?'💵 عند الاستلام':'📱 إنستاباي/فودافون'}</div>
+      <div class="oactions">
+        ${o.status==='new'       ? `<button class="abtn btn-prepare" onclick="setStatus('${o._id}','preparing')">🟡 قيد التحضير</button>` : ''}
+        ${o.status==='preparing' ? `<button class="abtn btn-deliver" onclick="setStatus('${o._id}','delivered')">🟢 تم التوصيل</button>` : ''}
+        ${o.status==='delivered' ? `<button class="abtn btn-deliver" style="opacity:.5;cursor:default">✅ تم التوصيل</button>` : ''}
+        <button class="abtn btn-wa" onclick="callWA('${o.phone||''}','${o.orderId||''}')">📲 واتساب</button>
+        ${o.status!=='delivered'&&o.status!=='cancelled' ? `<button class="abtn btn-cancel" onclick="setStatus('${o._id}','cancelled')">✕</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setStatus(docId, status) {
+  db.collection('orders').doc(docId).update({status})
+    .then(()=>toast(status==='delivered'?'✅ تم التوصيل':status==='cancelled'?'✕ تم الإلغاء':'🔄 تم التحديث'));
+}
+function callWA(phone, oid) {
+  if (!phone) return;
+  const msg = encodeURIComponent(`مرحباً! طلبك رقم ${oid} جاهز وفي الطريق إليك 🛵`);
+  window.open(`https://wa.me/2${phone.replace(/^0/,'')}?text=${msg}`, '_blank');
+}
+
+// ─── MENU ────────────────────────────────────────────────────
+function setMenuBrand(b, btn) {
+  curBrand = b;
+  document.querySelectorAll('.mbtn').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('mi-brand').value = b;
+  renderMenu();
+}
+function renderMenu() {
+  const items = menuData.filter(p=>p.brand===curBrand);
+  const list  = document.getElementById('menu-list');
+  if (!items.length) { list.innerHTML = `<div class="empty"><div class="empty-icon">🍽️</div><div>مفيش أصناف — اضغط + للإضافة</div></div>`; return; }
+  list.innerHTML = items.map(p=>`
+    <div class="mi-card">
+      <div class="mi-emoji">${p.e||'🍽️'}</div>
+      <div class="mi-info">
+        <div class="mi-name">${p.n}</div>
+        <div class="mi-desc">${p.d||''}</div>
+        <div class="mi-price">${p.p} ج.م</div>
+      </div>
+      <div class="mi-actions">
+        <button class="mi-btn mi-edit" onclick="openEdit('${p._docId}')">تعديل</button>
+        <button class="mi-btn mi-del"  onclick="delItem('${p._docId}')">حذف</button>
+      </div>
+    </div>`).join('');
+}
+
+function openAdd() {
+  document.getElementById('mi-modal-title').textContent = '+ إضافة صنف جديد';
+  ['mi-doc','mi-name','mi-desc','mi-price','mi-emoji'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('mi-brand').value = curBrand;
+  document.getElementById('mi-modal').classList.add('open');
+}
+function openEdit(docId) {
+  const p = menuData.find(x=>x._docId===docId); if (!p) return;
+  document.getElementById('mi-modal-title').textContent = 'تعديل الصنف';
+  document.getElementById('mi-doc').value   = docId;
+  document.getElementById('mi-name').value  = p.n||'';
+  document.getElementById('mi-desc').value  = p.d||'';
+  document.getElementById('mi-price').value = p.p||'';
+  document.getElementById('mi-emoji').value = p.e||'';
+  document.getElementById('mi-brand').value = p.brand||curBrand;
+  document.getElementById('mi-modal').classList.add('open');
+}
+function saveItem() {
+  const docId = document.getElementById('mi-doc').value;
+  const data  = {
+    brand: document.getElementById('mi-brand').value,
+    n:     document.getElementById('mi-name').value.trim(),
+    d:     document.getElementById('mi-desc').value.trim(),
+    p:     parseFloat(document.getElementById('mi-price').value)||0,
+    e:     document.getElementById('mi-emoji').value.trim()||'🍽️',
+  };
+  if (!data.n || !data.p) { toast('⚠️ ادخل الاسم والسعر'); return; }
+  const ref = db.collection('menu');
+  (docId ? ref.doc(docId).update(data) : ref.add({...data, id: Date.now()}))
+    .then(()=>{ toast(docId?'✅ تم التعديل':'✅ تمت الإضافة'); closeModal(); })
+    .catch(()=>toast('❌ حصل خطأ'));
+}
+function delItem(docId) {
+  if (!confirm('تأكيد الحذف؟')) return;
+  db.collection('menu').doc(docId).delete().then(()=>toast('🗑️ تم الحذف'));
+}
+function closeModal() { document.getElementById('mi-modal').classList.remove('open'); }
+
+// ─── TABS ────────────────────────────────────────────────────
+function switchTab(name) {
+  const names = ['orders','menu','stats'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+name).classList.add('active');
+}
+
+// ─── TOAST ───────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
