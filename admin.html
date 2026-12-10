@@ -108,6 +108,7 @@
       <input id="search" type="search" placeholder="ابحث عن صنف...">
       <select id="catFilter"><option value="">كل التصنيفات</option></select>
       <button class="btn" id="addBtn">+ إضافة صنف</button>
+      <button class="btn ghost" id="seedBtn" title="يضيف الأصناف الستة الموجودة في التطبيق">استيراد أصناف التطبيق</button>
     </div>
 
     <div class="tablewrap">
@@ -160,7 +161,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
   import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut }
     from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-  import { getFirestore, collection, doc, getDoc, addDoc, updateDoc, deleteDoc,
+  import { getFirestore, collection, doc, getDoc, addDoc, setDoc, updateDoc, deleteDoc,
            onSnapshot, query, orderBy, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -338,6 +339,30 @@
     $("fName").focus();
   }
   $("addBtn").addEventListener("click", () => openDlg(null));
+
+  // استيراد الأصناف اللي كانت مكتوبة في التطبيق (بمعرّفات ثابتة، فالضغط أكتر من مرة مايكررش)
+  const SEED = [
+    ["iron",    "حديد",             "حديد",     15.5],
+    ["alu",     "ألومنيوم",         "ألومنيوم", 100],
+    ["cans",    "علب كنز ألومنيوم", "ألومنيوم", 85],
+    ["copper",  "نحاس",             "نحاس",     450],
+    ["plastic", "بلاستيك",          "بلاستيك",  13.5],
+    ["paper",   "ورق وكرتون",       "ورق",      6.5]
+  ];
+  $("seedBtn").addEventListener("click", async () => {
+    if (!confirm("إضافة الأصناف الستة بأسعارها القديمة؟ لو موجودة بنفس الأسماء هتتحدّث أسعارها لهذه القيم.")) return;
+    $("seedBtn").disabled = true;
+    try {
+      for (const [id, name, category, price] of SEED) {
+        await setDoc(doc(db, "prices", id), {
+          name, category, price, unit: "كجم", active: true,
+          createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+      }
+      toast("تم استيراد الأصناف");
+    } catch (e) { toast("تعذّر الاستيراد: " + (e.code || e.message), true); }
+    $("seedBtn").disabled = false;
+  });
   $("cancelBtn").addEventListener("click", () => $("dlg").close());
 
   $("itemForm").addEventListener("submit", async (e) => {
